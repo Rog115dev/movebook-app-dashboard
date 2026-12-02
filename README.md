@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3001](http://localhost:3001)
+Open [http://localhost:3111](http://localhost:3111)
 
 Default login:
 
@@ -36,7 +36,7 @@ Change these in `.env.local`.
 Public read endpoint (no auth):
 
 ```
-GET http://localhost:3001/api/mobile-config
+GET http://localhost:3111/api/mobile-config
 ```
 
 Returns the full JSON config the mobile app can fetch at runtime.

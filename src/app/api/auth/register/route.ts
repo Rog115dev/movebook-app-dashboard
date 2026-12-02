@@ -63,9 +63,16 @@ export async function POST(req: Request) {
       message: 'Account created.',
     });
   } catch (err) {
+    const raw = err instanceof Error ? err.message : 'Registration failed.';
     const message =
-      err instanceof Error ? err.message : 'Registration failed.';
-    const status = message.includes('already exists') ? 409 : 500;
+      /econnrefused|mongodb|timed out|buffering timed out/i.test(raw)
+        ? 'Database unavailable. Start MongoDB and try again.'
+        : raw;
+    const status = message.includes('already exists')
+      ? 409
+      : /Database unavailable/i.test(message)
+        ? 503
+        : 500;
     return NextResponse.json({ error: message }, { status });
   }
 }
