@@ -1,9 +1,23 @@
+import dns from 'dns';
 import mongoose from 'mongoose';
 
 /**
- * Prefer MongoDB Atlas (`mongodb+srv://...`) via `MONGODB_URI`.
+ * Prefer MongoDB Atlas via `MONGODB_URI`.
  * Local fallback is only for offline/dev when Atlas is unset.
+ *
+ * Some VPNs break Node's SRV lookup for `mongodb+srv://`. Prefer public DNS
+ * for those URIs, or use a standard `mongodb://host1,host2,...` Atlas string.
  */
+function preferPublicDnsForAtlas(uri: string) {
+  if (!/^mongodb\+srv:\/\//i.test(uri)) return;
+  try {
+    dns.setServers(['8.8.8.8', '1.1.1.1']);
+    dns.setDefaultResultOrder('ipv4first');
+  } catch {
+    // ignore — best effort
+  }
+}
+
 function resolveMongoUri() {
   const uri = process.env.MONGODB_URI?.trim();
   if (uri) return uri;
@@ -36,6 +50,7 @@ export async function connectMongo() {
   if (cached.conn) return cached.conn;
 
   const uri = resolveMongoUri();
+  preferPublicDnsForAtlas(uri);
   if (!cached.promise) {
     cached.promise = mongoose
       .connect(uri, {
